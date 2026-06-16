@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diamonds Veins</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f0f4ff;
+    --surface2: #e4eaff;
+    --border: #b0b8e0;
+    --accent: #4455cc;
+    --accent2: #cc8800;
+    --accent3: #008866;
+    --danger: #cc2244;
+    --text: #1a1a2e;
+    --text-muted: #556088;
+    --energia: #009966;
+    --comprension: #4455cc;
+    --estres: #cc2244;
+    --calificacion: #cc8800;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Press Start 2P', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    image-rendering: pixelated;
+  }
+
+  /* Pixel grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(68,85,204,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(68,85,204,0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 820px;
+    padding: 24px 20px 60px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 32px 0 24px;
+  }
+
+  .game-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(16px, 4vw, 28px);
+    font-weight: 400;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-shadow:
+      3px 3px 0 #b0b8e0,
+      6px 6px 0 rgba(68,85,204,0.15);
+    line-height: 1.4;
+  }
+
+  /* Stats panel */
+  #stats-panel {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-right-color: #7080b0;
+    border-bottom-color: #7080b0;
+    border-radius: 0;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    animation: slideDown 0.4s steps(6);
+    image-rendering: pixelated;
+    box-shadow: 4px 4px 0 var(--border);
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stat-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stat-value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    font-weight: 400;
+  }
+
+  .stat-bar {
+    height: 10px;
+    background: var(--border);
+    border-radius: 0;
+    overflow: hidden;
+    border: 2px solid #8090c0;
+    image-rendering: pixelated;
+  }
+
+  .stat-fill {
+    height: 100%;
+    border-radius: 0;
+    transition: width 0.5s steps(20);
+    image-rendering: pixelated;
+  }
+
+  .fill-energia { background: var(--energia); }
+  .fill-comprension { background: var(--comprension); }
+  .fill-estres { background: var(--estres); }
+  .fill-calificacion { background: var(--calificacion); }
+
+  .week-badge {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .week-badge::before, .week-badge::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+  }
+
+  /* Narrative box */
+  #narrative-box {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-left: 6px solid var(--accent);
+    border-radius: 0;
+    border-right-color: #7080b0;
+    border-bottom-color: #7080b0;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    line-height: 2;
+    font-size: 11px;
+    min-height: 100px;
+    animation: fadeIn 0.4s steps(8);
+    box-shadow: 4px 4px 0 var(--border);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  #narrative-box .scene-tag {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  #narrative-box p { margin-bottom: 12px; }
+  #narrative-box p:last-child { margin-bottom: 0; }
+
+  /* Feedback box */
+  #feedback-box {
+    background: var(--surface2);
+    border: 3px solid var(--accent3);
+    border-right-color: #006655;
+    border-bottom-color: #006655;
+    box-shadow: 4px 4px 0 rgba(0,136,102,0.25);
+    border-radius: 0;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 9px;
+    line-height: 2;
+    color: var(--accent3);
+    display: none;
+    animation: fadeIn 0.4s steps(8);
+  }
+
+  #feedback-box .feedback-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  /* Options */
+  #options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-right-color: #7080b0;
+    border-bottom-color: #7080b0;
+    border-radius: 0;
+    padding: 14px 18px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: none;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--text);
+    line-height: 1.9;
+    box-shadow: 3px 3px 0 var(--border);
+  }
+
+  .option-btn:hover {
+    background: var(--surface2);
+    border-color: var(--accent);
+    border-right-color: #2233aa;
+    border-bottom-color: #2233aa;
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--accent);
+  }
+
+  .option-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--border);
+  }
+
+  .option-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 3px 3px 0 var(--border);
+  }
+
+  .option-num {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    font-weight: 400;
+    background: var(--accent);
+    color: white;
+    width: 26px;
+    height: 26px;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    border: 2px solid #2233aa;
+    image-rendering: pixelated;
+  }
+
+  /* Delta indicators */
+  .delta {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    font-weight: 400;
+    padding: 2px 5px;
+    border-radius: 0;
+    display: inline-block;
+    margin-left: 4px;
+    vertical-align: middle;
+    border: 1px solid currentColor;
+  }
+
+  .delta-up { background: rgba(0,153,102,0.1); color: var(--energia); }
+  .delta-down { background: rgba(204,34,68,0.1); color: var(--danger); }
+
+  /* Continue button */
+  #continue-btn {
+    display: none;
+    margin-top: 16px;
+    background: var(--accent);
+    color: white;
+    border: 3px solid #2233aa;
+    border-right-color: #111866;
+    border-bottom-color: #111866;
+    border-radius: 0;
+    padding: 14px 28px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 4px 4px 0 #2233aa;
+    transition: none;
+    width: 100%;
+  }
+
+  #continue-btn:hover {
+    background: #3344bb;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #2233aa;
+  }
+
+  /* Game over / end screen */
+  #end-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    animation: fadeIn 0.6s steps(8);
+  }
+
+  #end-screen h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(13px, 3vw, 18px);
+    margin-bottom: 20px;
+    color: var(--accent2);
+    line-height: 1.6;
+    text-shadow: 2px 2px 0 rgba(204,136,0,0.3);
+  }
+
+  #end-screen p {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    line-height: 2.2;
+    margin-bottom: 24px;
+  }
+
+  #restart-btn {
+    background: var(--accent);
+    color: white;
+    border: 3px solid #2233aa;
+    border-right-color: #111866;
+    border-bottom-color: #111866;
+    border-radius: 0;
+    padding: 14px 32px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #2233aa;
+    transition: none;
+  }
+
+  #restart-btn:hover {
+    background: #3344bb;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #2233aa;
+  }
+
+  /* Stat change notification */
+  .stat-change-note {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    color: var(--text-muted);
+    line-height: 2;
+  }
+
+  @media (max-width: 500px) {
+    #stats-panel { grid-template-columns: 1fr; }
+    .game-title { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="game-title">Diamonds Veins</div>
+  </header>
+
+  <div id="stats-panel">
+    <div class="week-badge" id="week-label">Semana 1 — Día 1</div>
+    <div class="stat-row">
+      <div class="stat-label">
+        <span>⚡ Energía</span>
+        <span class="stat-value" id="val-energia" style="color:var(--energia)">80</span>
+      </div>
+      <div class="stat-bar"><div class="stat-fill fill-energia" id="bar-energia" style="width:80%"></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-label">
+        <span>🧠 Comprensión Mat.</span>
+        <span class="stat-value" id="val-comprension" style="color:var(--comprension)">30</span>
+      </div>
+      <div class="stat-bar"><div class="stat-fill fill-comprension" id="bar-comprension" style="width:30%"></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-label">
+        <span>😤 Estrés</span>
+        <span class="stat-value" id="val-estres" style="color:var(--estres)">20</span>
+      </div>
+      <div class="stat-bar"><div class="stat-fill fill-estres" id="bar-estres" style="width:20%"></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-label">
+        <span>📊 Calificación Est.</span>
+        <span class="stat-value" id="val-calificacion" style="color:var(--calificacion)">5.0</span>
+      </div>
+      <div class="stat-bar"><div class="stat-fill fill-calificacion" id="bar-calificacion" style="width:50%"></div></div>
+    </div>
+  </div>
+
+  <div id="feedback-box">
+    <span class="feedback-label">💡 Lección pedagógica</span>
+    <div id="feedback-text"></div>
+  </div>
+
+  <div id="narrative-box">
+    <span class="scene-tag" id="scene-tag">Cargando escenario…</span>
+    <div id="narrative-text"></div>
+  </div>
+
+  <div id="options-container"></div>
+  <button id="continue-btn" onclick="nextTurn()">Continuar al siguiente día →</button>
+
+  <div id="end-screen">
+    <h2 id="end-title">Fin del simulador</h2>
+    <p id="end-text"></p>
+    <button id="restart-btn" onclick="restartGame()">🔄 Volver a jugar</button>
+  </div>
+</div>
+
+<script>
+// ─── Game State ───────────────────────────────────────────────
+let state = {
+  energia: 80,
+  comprension: 30,
+  estres: 20,
+  calificacion: 5.0,
+  turn: 0,
+  awaitingContinue: false
+};
+
+// ─── Turn Data ────────────────────────────────────────────────
+const turns = [
+  // TURN 0 — Semana 1, Día 1
+  {
+    week: "Semana 1 — Día 1",
+    scene: "🏫 El anuncio del profesor",
+    narrative: `<p>Son las 9:15 de la mañana. El profesor de Matemáticas entra al aula, cierra la puerta y, sin previo aviso, escribe en la pizarra: <strong style="color:var(--accent2)">"EXAMEN: Funciones y Álgebra Lineal — 2 semanas."</strong> El silencio en el aula es inmediato.</p>
+    <p>Tu corazón se acelera un poco. Recuerdas vagamente la última clase sobre transformaciones lineales y matrices... pero honestamente, no entendiste bien la mitad. Tienes la tarde libre. ¿Cómo empiezas?</p>`,
+    options: [
+      { text: "Releer los apuntes de clase detenidamente, subrayando todo lo que no entiendes para preguntar mañana.", effect: { energia: -10, comprension: +8, estres: -2, calificacion: +0.3 }, feedback: "Releer y marcar dudas activa tu metacognición: saber QUÉ no sabes es el primer paso real del aprendizaje. Tu Comprensión sube porque identificas lagunas concretas, y el Estrés baja porque sientes que tienes un plan." },
+      { text: "Copiar los apuntes en limpio con letra bonita y colores. Así lo recordarás mejor.", effect: { energia: -8, comprension: +3, estres: 0, calificacion: +0.1 }, feedback: "Copiar en limpio da sensación de productividad, pero es procesamiento superficial. Tu cerebro solo reconoce el trazo, no construye estructura mental. Por eso la Comprensión sube poco." },
+      { text: "Buscar vídeos de YouTube sobre 'funciones matemáticas' y ver 3 horas seguidas sin parar.", effect: { energia: -20, comprension: +5, estres: +10, calificacion: +0.1 }, feedback: "Ver vídeos pasivamente (sin pausar, sin tomar notas, sin intentar resolver problemas) es consumo, no aprendizaje. Tu Energía cae mucho y el Estrés sube porque al final sientes que 'ya pasaron 3 horas y no avancé'." },
+      { text: "Decir 'aún quedan dos semanas' y salir con tus amigos. Ya estudiarás el fin de semana.", effect: { energia: +10, comprension: 0, estres: +15, calificacion: 0 }, feedback: "La procrastinación a corto plazo reduce el estrés momentáneo, pero lo acumula. Tu cerebro sabe que tienes una tarea pendiente y eso genera ansiedad de fondo. ¡Cuidado con este patrón!" }
+    ]
+  },
+  // TURN 1 — Semana 1, Día 2
+  {
+    week: "Semana 1 — Día 2",
+    scene: "📚 La biblioteca y el método",
+    narrative: `<p>Al día siguiente, durante el recreo, te sientas en la biblioteca con tus apuntes. Un compañero, Andrés, se sienta a tu lado y te comenta: <em>"Yo siempre hago resúmenes de todo. Pero no sé si de verdad me sirven para el examen…"</em></p>
+    <p>Tienes 45 minutos antes de tu próxima clase. El tema que más se te resiste es la <strong style="color:var(--accent)">composición de funciones</strong>. ¿Qué técnica usas para trabajarlo?</p>`,
+    options: [
+      { text: "Hacer mapas conceptuales: conectar 'función compuesta', 'dominio', 'imagen' y ejemplos con flechas en papel.", effect: { energia: -8, comprension: +12, estres: -3, calificacion: +0.4 }, feedback: "Los mapas conceptuales te obligan a encontrar RELACIONES entre ideas, no solo enumerarlas. Ese proceso de conexión es lo que el neurocientífico David Ausubel llama 'aprendizaje significativo'. ¡Por eso sube mucho tu Comprensión!" },
+      { text: "Inventarte 3 problemas propios de composición de funciones e intentar resolverlos tú.", effect: { energia: -12, comprension: +15, estres: +5, calificacion: +0.5 }, feedback: "¡Excelente elección! Generar y resolver tus propios problemas es una de las técnicas más poderosas: activa el 'efecto de generación'. Es duro (sube el Estrés a corto plazo), pero maximiza la Comprensión real." },
+      { text: "Hacer un resumen de 2 páginas copiando las definiciones del libro.", effect: { energia: -6, comprension: +4, estres: 0, calificacion: +0.1 }, feedback: "Copiar definiciones es procesamiento pasivo. Tu memoria reconoce las palabras, pero no construye el significado. Para matemáticas, entender requiere HACER, no solo LEER." },
+      { text: "Pedirle a Andrés que te explique todo, sin intentarlo tú primero.", effect: { energia: -3, comprension: +6, estres: -5, calificacion: +0.2 }, feedback: "Escuchar a un compañero puede ayudar, pero si no luchaste primero con el concepto, la explicación 'resbala'. La 'lucha productiva' (intentar antes de que te expliquen) fija mucho más el aprendizaje." }
+    ]
+  },
+  // TURN 2 — Semana 1, Día 4
+  {
+    week: "Semana 1 — Día 4",
+    scene: "🌙 La noche de estudio",
+    narrative: `<p>Son las 10 de la noche. Llevas dos horas estudiando matrices y determinantes. Tu Energía empieza a resentirse, pero sientes que todavía te queda mucho por repasar. Tienes clase a las 8:00 de la mañana.</p>
+    <p>Tu madre pasa por tu habitación: <em>"¿Cuándo vas a dormir? Son las 10…"</em> Tú miras los apuntes que aún no has tocado. ¿Qué decides?</p>`,
+    options: [
+      { text: "Cerrar los libros, preparar todo para mañana y dormir 8 horas. La mente necesita consolidar.", effect: { energia: +25, comprension: +5, estres: -10, calificacion: +0.2 }, feedback: "¡Gran decisión! Durante el sueño profundo, el hipocampo transfiere lo aprendido a la memoria a largo plazo (consolidación). Dormir bien no es perder tiempo: es FIJAR lo que estudiaste. Tu Energía se recupera mucho." },
+      { text: "Seguir estudiando hasta la 1 AM para cubrir todo el temario.", effect: { energia: -30, comprension: +8, estres: +20, calificacion: +0.2 }, feedback: "Estudiar con privación de sueño es contraproducente: la corteza prefrontal (razonamiento lógico) es la primera área en degradarse. Aprendes menos en 3 horas con sueño que en 1 hora descansado." },
+      { text: "Hacer una última técnica: el 'volcado de memoria'. Escribir de memoria todo lo que recuerdas del día. Luego dormir.", effect: { energia: -5, comprension: +10, estres: -5, calificacion: +0.3 }, feedback: "El 'volcado de memoria' o free recall al final del día es una de las técnicas con más evidencia científica. Fuerza la recuperación activa y te muestra exactamente qué has consolidado y qué no. ¡Excelente!" },
+      { text: "Ver el móvil 'un ratito' para relajarte antes de dormir.", effect: { energia: -10, comprension: 0, estres: +5, calificacion: 0 }, feedback: "La luz azul del móvil inhibe la melatonina y retrasa el ciclo del sueño hasta 90 minutos. Además, el contenido de redes activa el sistema de recompensa y dificulta la desconexión. ¡Tu cerebro no descansó bien!" }
+    ]
+  },
+  // TURN 3 — Semana 2, Día 1
+  {
+    week: "Semana 2 — Día 1",
+    scene: "🤔 La duda en clase",
+    narrative: `<p>Empieza la segunda semana. El profesor hace un repaso de álgebra lineal y pregunta al grupo: <em>"¿Alguien tiene dudas sobre la multiplicación de matrices?"</em> Tú tienes UNA duda específica que no has podido resolver sola/solo desde el lunes. Sientes un poco de vergüenza en levantar la mano.</p>
+    <p>Tus compañeros guardan silencio. ¿Qué haces?</p>`,
+    options: [
+      { text: "Levantar la mano y preguntar. Total, seguramente más gente tiene la misma duda.", effect: { energia: -2, comprension: +12, estres: -8, calificacion: +0.4 }, feedback: "¡Valiente! Preguntar en clase tiene doble efecto: resuelves tu duda Y activas el aprendizaje al formularla en voz alta (el 'efecto de elaboración'). Además, el Estrés baja porque ya no cargas esa duda." },
+      { text: "No preguntar. Después lo buscas en internet sin que nadie te vea.", effect: { energia: -5, comprension: +4, estres: +8, calificacion: +0.1 }, feedback: "Evitar la pregunta por miedo al juicio social mantiene la duda viva y aumenta el Estrés. Buscar después puede funcionar, pero pierdes la oportunidad de una explicación personalizada en el momento." },
+      { text: "Acercarte al profesor al final de la clase para preguntar en privado.", effect: { energia: -3, comprension: +10, estres: -5, calificacion: +0.3 }, feedback: "Buena estrategia alternativa. Resolver dudas cara a cara con el docente es muy eficaz. El pequeño coste: pierdes 5 minutos de recreo, pero ganas comprensión sólida." },
+      { text: "Ignorar la duda y seguir tomando apuntes. 'Ya lo entenderé con el tiempo'.", effect: { energia: 0, comprension: -5, estres: +12, calificacion: -0.2 }, feedback: "Las lagunas no resueltas se acumulan en matemáticas como 'deuda cognitiva'. Cada nuevo tema que usa ese concepto se vuelve más confuso. Tu Comprensión baja porque tu esquema mental tiene un hueco activo." }
+    ]
+  },
+  // TURN 4 — Semana 2, Día 3
+  {
+    week: "Semana 2 — Día 3",
+    scene: "⏰ Repaso final: 2 días para el examen",
+    narrative: `<p>Faltan <strong style="color:var(--danger)">dos días</strong> para el examen. Tienes el temario completo pero sientes que algunos temas están más flojos que otros. Un amigo te manda un mensaje: <em>"¿Quedamos a estudiar juntos mañana toda la tarde?"</em></p>
+    <p>Es tu última oportunidad de organizar el repaso. ¿Cuál es tu estrategia de estudio para estos dos días?</p>`,
+    options: [
+      { text: "Práctica espaciada: hoy repasas funciones (lo más flojo), mañana matrices y el día del examen, repaso rápido general.", effect: { energia: -15, comprension: +18, estres: -5, calificacion: +0.7 }, feedback: "¡La práctica espaciada (Spaced Practice) es la técnica con más respaldo científico! Distribuir el repaso evita la 'curva del olvido' de Ebbinghaus. Estudiar lo más débil primero optimiza el tiempo. ¡Excelente estrategia!" },
+      { text: "Leer todo el temario de una sola vez ('maratón de estudio') durante 6 horas seguidas.", effect: { energia: -35, comprension: +8, estres: +25, calificacion: +0.2 }, feedback: "El estudio masivo ('cramming') puede darte sensación de familiaridad con el material, pero esa familiaridad es falsa. La memoria de trabajo se satura rápido y la retención a las 24 horas es mínima. Además, ¡tu Energía queda destrozada para el día del examen!" },
+      { text: "Quedar a estudiar con tu amigo usando la técnica del 'profesor': explicarse el tema el uno al otro.", effect: { energia: -12, comprension: +20, estres: -8, calificacion: +0.8 }, feedback: "¡La técnica Feynman (enseñar para aprender) es extraordinariamente efectiva! Explicar a otro obliga a tu cerebro a reorganizar el conocimiento, detectar lagunas y usar lenguaje preciso. Es estudio activo al máximo nivel." },
+      { text: "Hacer solo los ejercicios resueltos del libro: si los entiendes, ya estás listo.", effect: { energia: -10, comprension: +6, estres: +5, calificacion: +0.2 }, feedback: "Leer ejercicios resueltos activa la 'ilusión de competencia': tu cerebro piensa 'sí, claro, tiene sentido', pero no ha PRODUCIDO la solución. Para matemáticas, solo practicar sin ver la solución es lo que genera aprendizaje real." }
+    ]
+  },
+  // TURN 5 — Día del examen
+  {
+    week: "Día del Examen",
+    scene: "📝 El gran día",
+    narrative: `<p>Hoy es el día del examen. Te levantas una hora antes, desayunas bien y llegas al aula con tiempo. Cuando el profesor reparte el examen, ves que incluye: composición de funciones, multiplicación de matrices y determinantes. Exactamente lo que estudiaste.</p>
+    <p>A mitad del examen, te quedas bloqueado/a en un ejercicio de determinantes. El tiempo avanza. ¿Qué haces?</p>`,
+    options: [
+      { text: "Saltar ese ejercicio, continuar con el resto y volver al final con mente más fresca.", effect: { energia: -5, comprension: +5, estres: -10, calificacion: +0.8 }, feedback: "Gestión estratégica del examen: asegurar los puntos seguros primero y volver al difícil al final es una táctica de alto rendimiento. Evitas el 'bloqueo de ansiedad' que se dispara cuando te quedas atascado." },
+      { text: "Quedarte 15 minutos intentando resolver ese ejercicio sin avanzar.", effect: { energia: -15, comprension: 0, estres: +20, calificacion: -0.3 }, feedback: "El bloqueo prolongado activa el cortisol, que deteriora la memoria de trabajo. Además, pierdes tiempo para el resto del examen. El 'bloqueo de Einstellung' (fijación en un método que no funciona) es un error cognitivo clásico." },
+      { text: "Respirar profundo 30 segundos, escribir lo que SÍ sabes del ejercicio y seguir desde ahí.", effect: { energia: -5, comprension: +3, estres: -15, calificacion: +0.6 }, feedback: "La respiración diafragmática activa el nervio vago y reduce el cortisol en segundos. Escribir lo que sabes es una técnica de 'desbloqueo cognitivo': a veces el inicio es lo único que necesitas para activar la memoria." },
+      { text: "Mirar de reojo el examen del compañero de al lado.", effect: { energia: 0, comprension: 0, estres: +30, calificacion: -1.0 }, feedback: "Además del riesgo académico evidente, la ansiedad anticipatoria de ser visto disparó tu Estrés al máximo. En situaciones de alta presión, la deshonestidad académica siempre cuesta más de lo que aparenta dar." }
+    ]
+  }
+];
+
+// ─── Engine ───────────────────────────────────────────────────
+let pendingEffect = null;
+let pendingFeedback = null;
+
+function clamp(v, min=0, max=100) { return Math.max(min, Math.min(max, v)); }
+function clampCal(v) { return Math.max(0, Math.min(10, v)); }
+
+function updateStats(showDeltas=false) {
+  const ids = ['energia','comprension','estres','calificacion'];
+  ids.forEach(id => {
+    if (id === 'calificacion') {
+      document.getElementById('val-'+id).textContent = state[id].toFixed(1);
+      document.getElementById('bar-'+id).style.width = (state[id]*10)+'%';
+    } else {
+      document.getElementById('val-'+id).textContent = Math.round(state[id]);
+      document.getElementById('bar-'+id).style.width = clamp(state[id])+'%';
+    }
+  });
+}
+
+function applyEffect(effect) {
+  const prev = {...state};
+  if (effect.energia)      state.energia      = clamp(state.energia + effect.energia);
+  if (effect.comprension)  state.comprension  = clamp(state.comprension + effect.comprension);
+  if (effect.estres)       state.estres       = clamp(state.estres + effect.estres);
+  if (effect.calificacion) state.calificacion = clampCal(state.calificacion + effect.calificacion);
+  return prev;
+}
+
+function buildDeltaString(effect) {
+  const labels = {
+    energia: '⚡ Energía',
+    comprension: '🧠 Comprensión',
+    estres: '😤 Estrés',
+    calificacion: '📊 Calificación'
+  };
+  let parts = [];
+  for (const [k,v] of Object.entries(effect)) {
+    if (!v) continue;
+    const dir = v > 0 ? '▲' : '▼';
+    const cls = (k === 'estres') ? (v > 0 ? 'delta-down' : 'delta-up') : (v > 0 ? 'delta-up' : 'delta-down');
+    parts.push(`<span class="delta ${cls}">${dir} ${labels[k]}: ${v > 0 ? '+' : ''}${k==='calificacion'?v.toFixed(1):v}</span>`);
+  }
+  return parts.join(' ');
+}
+
+function renderTurn(turnIndex) {
+  if (turnIndex >= turns.length) {
+    showEndScreen();
+    return;
+  }
+  const turn = turns[turnIndex];
+  document.getElementById('week-label').textContent = turn.week;
+  document.getElementById('scene-tag').textContent = turn.scene;
+  document.getElementById('narrative-text').innerHTML = turn.narrative;
+
+  // Hide feedback
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'none';
+
+  // Animate narrative in
+  const nb = document.getElementById('narrative-box');
+  nb.style.animation = 'none';
+  void nb.offsetWidth;
+  nb.style.animation = 'fadeIn 0.5s ease';
+
+  // Render options
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  turn.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-num">${i+1}</span><span>${opt.text}</span>`;
+    btn.onclick = () => chooseOption(turnIndex, i);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('continue-btn').style.display = 'none';
+}
+
+function chooseOption(turnIndex, optIndex) {
+  const turn = turns[turnIndex];
+  const opt = turn.options[optIndex];
+
+  // Disable all buttons
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  // Highlight chosen
+  document.querySelectorAll('.option-btn')[optIndex].style.borderColor = 'var(--accent)';
+  document.querySelectorAll('.option-btn')[optIndex].style.background = 'var(--surface2)';
+
+  // Apply effect
+  applyEffect(opt.effect);
+  updateStats();
+
+  // Show delta summary
+  const deltaStr = buildDeltaString(opt.effect);
+
+  // Show feedback
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'block';
+  document.getElementById('feedback-text').innerHTML = opt.feedback + (deltaStr ? `<div class="stat-change-note">${deltaStr}</div>` : '');
+
+  // Show continue button
+  const contBtn = document.getElementById('continue-btn');
+  if (turnIndex + 1 < turns.length) {
+    contBtn.textContent = 'Continuar →';
+  } else {
+    contBtn.textContent = 'Ver resultados finales →';
+  }
+  contBtn.style.display = 'block';
+  state.turn = turnIndex + 1;
+}
+
+function nextTurn() {
+  renderTurn(state.turn);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showEndScreen() {
+  document.getElementById('narrative-box').style.display = 'none';
+  document.getElementById('options-container').style.display = 'none';
+  document.getElementById('continue-btn').style.display = 'none';
+  document.getElementById('feedback-box').style.display = 'none';
+
+  const end = document.getElementById('end-screen');
+  end.style.display = 'block';
+
+  const cal = state.calificacion.toFixed(1);
+  const comp = Math.round(state.comprension);
+  let title, text;
+
+  if (state.calificacion >= 8) {
+    title = `🏆 ¡Nota final estimada: ${cal} — Sobresaliente!`;
+    text = `Tomaste decisiones de estudio inteligentes: práctica activa, descanso estratégico y técnicas de recuperación. Tu Comprensión Matemática llegó a ${comp}/100. Esto no fue suerte: fue método. Llevas contigo estrategias de autogestión que te servirán mucho más allá de este examen.`;
+  } else if (state.calificacion >= 6) {
+    title = `✅ Nota final estimada: ${cal} — Aprobado con esfuerzo`;
+    text = `Aprobaste, pero hubo decisiones que te costaron puntos: procrastinación, estudio pasivo o falta de sueño. Tu Comprensión quedó en ${comp}/100. La buena noticia: ya conoces las técnicas eficaces. En el próximo ciclo, aplícalas desde el día 1.`;
+  } else {
+    title = `⚠️ Nota final estimada: ${cal} — Necesitas replantear tu método`;
+    text = `Este resultado refleja que las estrategias elegidas no fueron las más efectivas. Tu Comprensión quedó en ${comp}/100 y el estrés acumulado jugó en tu contra. No es un fracaso, es información: ahora sabes exactamente qué técnicas SÍ funcionan. ¿Lo intentamos de nuevo con esa ventaja?`;
+  }
+
+  document.getElementById('end-title').textContent = title;
+  document.getElementById('end-text').textContent = text;
+}
+
+function restartGame() {
+  state = { energia: 80, comprension: 30, estres: 20, calificacion: 5.0, turn: 0 };
+  updateStats();
+
+  document.getElementById('narrative-box').style.display = 'block';
+  document.getElementById('options-container').style.display = 'flex';
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('options-container').style.flexDirection = 'column';
+
+  renderTurn(0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── Init ─────────────────────────────────────────────────────
+updateStats();
+renderTurn(0);
+</script>
+</body>
+</html>
